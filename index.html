@@ -82,16 +82,17 @@ scene.add(new THREE.HemisphereLight(0xdce9d0,0x353b38,2.0)); const keyLight=new 
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x171b18,roughness:.92}));floor.rotation.x=-Math.PI/2;floor.position.y=0;floor.receiveShadow=true;scene.add(floor);
 const grid=new THREE.GridHelper(12,24,0x424a3e,0x2d342d);grid.position.y=.002;scene.add(grid);
 const mat=(color,roughness=.82)=>new THREE.MeshStandardMaterial({color,roughness});
-const skin=mat(0xc89168), hair=mat(0x392c25), shirtMat=mat(0x659b59), pantsMat=mat(0x536273), shoeMat=mat(0x31383c), eyeMat=mat(0x262522), whiteMat=mat(0xece9d8);
+function createCharacterTexture(){const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle='#73a85f';ctx.fillRect(0,0,128,128);ctx.globalAlpha=.22;ctx.fillStyle='#d8edb0';for(let y=8;y<128;y+=32){ctx.fillRect(0,y,128,6);ctx.fillRect(y,0,6,128)}ctx.globalAlpha=.18;ctx.fillStyle='#1f3d27';for(let y=0;y<128;y+=16)for(let x=(y/16)%2*8;x<128;x+=16)ctx.fillRect(x,y,8,8);ctx.globalAlpha=1;const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.magFilter=THREE.NearestFilter;texture.minFilter=THREE.NearestFilter;return texture}
+const characterTexture=createCharacterTexture();
+const skin=mat(0xc89168), shirtMat=new THREE.MeshStandardMaterial({map:characterTexture,roughness:.82,metalness:0}), pantsMat=mat(0x536273), shoeMat=mat(0x31383c);
 const root=new THREE.Group();root.name='Voxel Character';scene.add(root);const bones={};
 function box(parent,name,size,material,position){const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),material);mesh.name=name;mesh.position.set(...position);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
 // Simple, export-friendly block rig. Pivots sit at the joint and all limbs remain editable.
 const body=new THREE.Group();body.name='Body';body.position.set(0,1.36,0);root.add(body);bones.body=body;
 box(body,'Torso',[0.78,.92,.4],shirtMat,[0,0,0]);
 const head=new THREE.Group();head.name='Head';head.position.set(0,.46,0);body.add(head);bones.head=head;
-box(head,'Head',[0.72,.72,.72],skin,[0,.36,0]);box(head,'Hair',[0.74,.19,.74],hair,[0,.735,0]);box(head,'Hair side L',[.12,.33,.74],hair,[-.31,.53,0]);box(head,'Hair side R',[.12,.33,.74],hair,[.31,.53,0]);
-// Face points toward +Z
-box(head,'Eye left',[.075,.085,.025],whiteMat,[-.15,.39,.367]);box(head,'Eye right',[.075,.085,.025],whiteMat,[.15,.39,.367]);box(head,'Pupil left',[.035,.05,.014],eyeMat,[-.15,.38,.383]);box(head,'Pupil right',[.035,.05,.014],eyeMat,[.15,.38,.383]);box(head,'Nose',[.09,.12,.08],skin,[0,.27,.39]);
+box(head,'Head',[0.72,.72,.72],skin,[0,.36,0]);
+// Face remains texture-only, without hair or facial geometry.
 function makeArm(name,x){const g=new THREE.Group();g.name=name;g.position.set(x,.39,0);body.add(g);bones[name==='Arm left'?'armL':'armR']=g;box(g,name+' upper',[.28,.72,.34],shirtMat,[0,-.36,0]);box(g,name+' hand',[.28,.24,.34],skin,[0,-.84,0]);return g}
 makeArm('Arm left',-.55);makeArm('Arm right',.55);
 function makeLeg(name,x){const g=new THREE.Group();g.name=name;g.position.set(x,-.48,0);body.add(g);bones[name==='Leg left'?'legL':'legR']=g;box(g,name+' leg',[.34,.72,.38],pantsMat,[0,-.36,0]);box(g,name+' boot',[.36,.2,.48],shoeMat,[0,-.78,.045]);return g}
@@ -117,7 +118,7 @@ $('#newAnimation').onclick=()=>{if(!window.confirm('Criar uma nova animação? A
 $('#addKey').onclick=()=>{keyframes.set(currentFrame,poseAt(currentFrame));drawTimeline();flash('Keyframe criado no quadro '+currentFrame)};
 $('#deleteKey').onclick=()=>{if(currentFrame===1){flash('O primeiro keyframe não pode ser removido');return}if(keyframes.size<=2){flash('Mantenha pelo menos dois keyframes');return}keyframes.delete(currentFrame);setFrame(currentFrame);flash('Keyframe removido')};
 $('#frameCount').addEventListener('change',e=>{totalFrames=THREE.MathUtils.clamp(Number(e.target.value)||24,2,240);e.target.value=totalFrames;normalizeKeys();setFrame(Math.min(currentFrame,totalFrames))});$('#fps').addEventListener('change',e=>{fps=THREE.MathUtils.clamp(Number(e.target.value)||12,1,60);e.target.value=fps});
-$('#scrub').addEventListener('pointerdown',e=>{e.currentTarget.setPointerCapture(e.pointerId);const seek=ev=>{const r=$('#trackArea').getBoundingClientRect();setFrame(1+Math.round(THREE.MathUtils.clamp((ev.clientX-r.left)/r.width,0,1)*(totalFrames-1)))};seek(e);const move=ev=>seek(ev);e.currentTarget.addEventListener('pointermove',move);e.currentTarget.addEventListener('pointerup',()=>e.currentTarget.removeEventListener('pointermove',move),{once:true})});
+$('#scrub').addEventListener('pointerdown',e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);const seek=ev=>{const r=$('#trackArea').getBoundingClientRect();setFrame(1+Math.round(THREE.MathUtils.clamp((ev.clientX-r.left)/r.width,0,1)*(totalFrames-1)))};seek(e);const move=ev=>seek(ev);e.currentTarget.addEventListener('pointermove',move);e.currentTarget.addEventListener('pointerup',()=>e.currentTarget.removeEventListener('pointermove',move),{once:true})});
 $('#playBtn').onclick=togglePlay;function togglePlay(){playing=!playing;$('#playBtn').textContent=playing?'❚❚':'▶';if(playing&&currentFrame>=totalFrames)setFrame(1)}window.addEventListener('keydown',e=>{if(e.code==='Space'&&!['INPUT'].includes(document.activeElement.tagName)){e.preventDefault();togglePlay()}});
 $$('.preset').forEach(btn=>btn.onclick=()=>{const p=neutral(),kind=btn.dataset.preset;if(kind==='walk'){p.armL=-32;p.armR=32;p.legL=28;p.legR=-28}else if(kind==='wave'){p.armR=-110;p.body=-5;p.head=-8}else if(kind==='jump'){p.armL=-115;p.armR=-115;p.legL=30;p.legR=30}else{p.armL=8;p.armR=-8}keyframes.set(currentFrame,p);setFrame(currentFrame);flash('Pose aplicada · keyframe atualizado')});
 $('#shirtColor').oninput=e=>shirtMat.color.set(e.target.value);$('#pantsColor').oninput=e=>pantsMat.color.set(e.target.value);
