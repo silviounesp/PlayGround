@@ -61,7 +61,7 @@ return g}
 makeBuilding(-10,-5,'store');makeBuilding(10,-5,'barn');
 // Signboards on the buildings.
 function sign(x,z,text,color){const g=new THREE.Group();scene.add(g);g.position.set(x,3.3,z);box(g,0,0,0,3.15,.62,.15,mat(color));const c=document.createElement('canvas');c.width=512;c.height=100;const ctx=c.getContext('2d');ctx.fillStyle='#fff9e8';ctx.font='bold 47px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,51);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const p=mesh(new THREE.PlaneGeometry(3,.52),new THREE.MeshBasicMaterial({map:tex,transparent:true}),g,0,0,.09,false);return g}
-sign(-10,-2.62,'SEMENTES','#6e8951');sign(10,-2.62,'ENTREGA','#ba7950');
+sign(-10,-2.62,'SEMENTES','#6e8951');sign(10,-2.62,'CASA','#ba7950');
 // Five numbered soil beds, each with a little crop marker.
 const plots=[];
 const plotZ=[2.5,5.1,7.7,10.3,12.9];
