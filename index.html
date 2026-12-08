@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f3f0e2" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>" />
+  <title>Fazenda das Multiplicações</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <section class="world" aria-label="Fazenda 3D">
+      <div id="scene"></div>
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Fazenda das Multiplicações">
+          <span class="brand-icon">🌱</span><span>fazenda<span class="brand-light"> feliz</span></span>
+        </a>
+        <div class="top-center"><span class="sun-icon">☀</span> DIA 01 <i></i> PRIMAVERA</div>
+        <button id="sound-toggle" class="sound-toggle" aria-label="Alternar som">♫ <span>Som</span></button>
+      </header>
+      <div class="world-label label-seed">🌾 ARMAZÉM DE SEMENTES</div>
+      <div class="world-label label-barn">📦 ENTREGA</div>
+      <div class="mini-hint"><span class="keycap">E</span> interagir <span class="hint-divider">·</span> <span class="mouse-icon">↖</span> clicar para andar</div>
+      <div class="toast" id="toast" role="status"></div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="welcome">
+        <div class="eyebrow">MISSÃO DO DIA</div>
+        <h1>Uma fazenda<br>cheia de <em>contas!</em></h1>
+        <p>Plante, cuide e colha. Cada fileira é uma multiplicação. 🌻</p>
+      </div>
+      <div class="progress-block">
+        <div class="progress-top"><span>Pedidos entregues</span><strong id="progress-count">0 <small>/ 5</small></strong></div>
+        <div class="progress-track"><div id="progress-fill"></div></div>
+      </div>
+      <div class="section-heading"><span>SEUS PEDIDOS</span><span class="tiny-leaf">✿</span></div>
+      <div class="crop-list" id="crop-list"></div>
+      <div class="mission-card" id="mission-card">
+        <div class="mission-heading"><span class="mission-star">✦</span><span id="mission-title">ESCOLHA UM PEDIDO</span></div>
+        <div id="mission-body">Selecione um cultivo para ver sua missão.</div>
+      </div>
+      <div class="control-row">
+        <span class="keycap">E</span><span>interagir</span>
+        <span class="keycap key-wide">W A S D</span><span>ou setas para andar</span>
+      </div>
+      <button id="help-button" class="help-button"><span>?</span> Como jogar</button>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="help-modal" hidden>
+    <section class="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <button class="modal-close" id="modal-close" aria-label="Fechar">×</button>
+      <div class="modal-emoji">🧑‍🌾</div>
+      <div class="eyebrow">GUIA DO FAZENDEIRO</div>
+      <h2 id="help-title">Como jogar</h2>
+      <ol>
+        <li><b>Escolha um pedido</b> na lista e vá até o armazém de sementes.</li>
+        <li><b>Pressione E</b> para pegar as sementes e receber sua conta.</li>
+        <li>Vá até a horta e pressione <b>E</b> para plantar as fileiras.</li>
+        <li>Regue, colha e leve a produção até o <b>celeiro de entrega</b>.</li>
+      </ol>
+      <p class="help-tip">Dica: mova com WASD, setas ou clique em qualquer ponto do mapa. Complete os cinco pedidos para vencer!</p>
+      <button id="got-it" class="primary-button">Vamos plantar! <span>→</span></button>
+    </section>
+  </div>
+  <div class="victory-overlay" id="victory" hidden>
+    <div class="victory-card"><div class="confetti">🌟 🌼 🌟</div><div class="eyebrow">MISSÃO CUMPRIDA</div><h2>Você arrasou,<br>fazendeiro!</h2><p>Os cinco pedidos foram entregues.<br>Matemática e natureza: combinação perfeita!</p><button id="play-again" class="primary-button">Jogar de novo <span>↻</span></button></div>
+  </div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
